@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { detectIntent, MIN_INTENT_CONFIDENCE, runWorkflow, validateCitizenResponse } from './orchestrator.js';
+import { validateCitizenInput } from './security.js';
+import { getDemoTelemetry } from './observability.js';
+
+test('routes Hinglish PM-KISAN missed-payment request', () => { const r = detectIntent('Mera PM-KISAN ka paisa nahi aaya'); assert.equal(r.intent, 'PAYMENT_NOT_RECEIVED'); assert.equal(r.service, 'PM_KISAN'); assert.ok(r.confidence >= .9); });
+test('routes Hindi missed-payment request', () => assert.equal(detectIntent('मेरे पैसे नहीं आए').intent, 'PAYMENT_NOT_RECEIVED'));
+test('tolerates common Hinglish payment spelling', () => assert.equal(detectIntent('mera paisa nhi aya').intent, 'PAYMENT_NOT_RECEIVED'));
+test('routes a benefit question without claiming eligibility', () => assert.equal(detectIntent('mere liye kaunsi scheme hai').intent, 'BENEFIT_DISCOVERY'));
+test('does not invent a service for unknown queries', () => assert.equal(runWorkflow('tell me a story').type, 'clarify'));
+test('keeps the clarification threshold explicit', () => assert.equal(MIN_INTENT_CONFIDENCE, 0.7));
+test('removes control characters and bounds citizen input', () => { const result = validateCitizenInput(`hello\u0000xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`); assert.equal(result.valid, true); assert.ok(result.safe.length <= 280); });
+test('PM-KISAN workflow remains complete in degraded mode', () => { const workflow = runWorkflow('pm kisan payment pending hai', { degraded: true }); assert.equal(workflow.cached, true); assert.equal(validateCitizenResponse(workflow), true); });
+test('records only in-session labelled demonstration telemetry', () => { const telemetry = getDemoTelemetry(); assert.match(telemetry.label, /synthetic demonstration/i); assert.equal(telemetry.health.pmKisanAdapter, 'available-mock'); });
