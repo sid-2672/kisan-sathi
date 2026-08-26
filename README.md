@@ -30,6 +30,6 @@ npm run build
 
 ## Codex development record
 
-Codex was used to establish the product architecture, implement the deterministic workflow engine and responsive citizen UI, add test coverage, perform production build verification, and write the delivery documentation.
+The repository history contains a single initial commit, so earlier assistant work cannot be independently attributed beyond the code that is present. This session’s verified audit and changes are recorded in [CODEX_DEVELOPMENT_LOG.md](CODEX_DEVELOPMENT_LOG.md).
 
 See [ARCHITECTURE.md](ARCHITECTURE.md), [DEMO.md](DEMO.md), [SECURITY.md](SECURITY.md), and [AI_EVALUATION.md](AI_EVALUATION.md).
