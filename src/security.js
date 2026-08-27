@@ -3,7 +3,9 @@ const localAudit = [];
 
 export function validateCitizenInput(input) {
   if (typeof input !== 'string') return { valid: false, safe: '', reason: 'Input must be text.' };
-  const safe = input.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, MAX_INPUT_LENGTH);
+  const cleaned = input.replace(/[\u0000-\u001F\u007F]/g, ' ').trim();
+  if (cleaned.length > MAX_INPUT_LENGTH) return { valid: false, safe: '', reason: `Please keep your question to ${MAX_INPUT_LENGTH} characters or fewer.` };
+  const safe = cleaned;
   return safe ? { valid: true, safe } : { valid: false, safe: '', reason: 'Please type or select a question.' };
 }
 

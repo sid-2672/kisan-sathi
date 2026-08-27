@@ -4,7 +4,7 @@ import { observeWorkflow } from './observability.js';
 export { pmKisanStatus } from './services/pmKisanAdapter.js';
 
 const NORMALIZED_PAYMENT_PATTERNS = [
-  /pm\s*-?\s*kisan/, /paisa|paise|payment|money|pament|paymnt/, /नहीं आए|पैसे|भुगतान/
+  /pm\s*-?\s*kisan/, /paisa|paise|payment|money|pament|paymnt/, /नहीं आए|पैसे|भुगतान/, /ಹಣ|ಪಾವತಿ|ಬಂದಿಲ್ಲ|ಬರಲಿಲ್ಲ|ಸಿಕ್ಕಿಲ್ಲ/
 ];
 export const MIN_INTENT_CONFIDENCE = 0.7;
 
@@ -18,10 +18,12 @@ export function normalizeInput(text = '') { return text.toLowerCase().replace(/[
 export function detectIntent(input) {
   const text = normalizeInput(input);
   const paymentSignals = NORMALIZED_PAYMENT_PATTERNS.filter(pattern => pattern.test(text)).length;
-  if (paymentSignals >= 1) return { intent: 'PAYMENT_NOT_RECEIVED', service: 'PM_KISAN', confidence: text.includes('pm') || /paisa|paise|payment|पैसे|भुगतान/.test(text) ? 0.96 : 0.72, language: /[\u0900-\u097F]/.test(input) ? 'hindi' : 'hinglish' };
-  if (/scheme|benefit|योजना|kaunsi/.test(text)) return { intent: 'BENEFIT_DISCOVERY', service: 'SCHEMES', confidence: 0.82, language: 'hinglish' };
-  if (/loan|credit|कर्ज/.test(text)) return { intent: 'CREDIT_SUPPORT', service: 'KCC', confidence: 0.88, language: 'hinglish' };
-  if (/keede|pest|कीड़े|crop|फसल/.test(text)) return { intent: 'CROP_HELP', service: 'CROP_ADVISORY', confidence: 0.8, language: 'hinglish' };
+  const language = /[\u0C80-\u0CFF]/.test(input) ? 'kn' : /[\u0900-\u097F]/.test(input) ? 'hi' : 'hinglish';
+  if (paymentSignals >= 1) return { intent: 'PAYMENT_NOT_RECEIVED', service: 'PM_KISAN', confidence: text.includes('pm') || /paisa|paise|payment|पैसे|भुगतान|ಹಣ|ಪಾವತಿ|ಬಂದಿಲ್ಲ|ಬರಲಿಲ್ಲ|ಸಿಕ್ಕಿಲ್ಲ/.test(text) ? 0.96 : 0.72, language };
+  if (/scheme|benefit|योजना|kaunsi|ಯೋಜನೆ|ಸೌಲಭ್ಯ|ಲಾಭ/.test(text)) return { intent: 'BENEFIT_DISCOVERY', service: 'SCHEMES', confidence: 0.82, language };
+  if (/loan|credit|कर्ज|ಸಾಲ/.test(text)) return { intent: 'CREDIT_SUPPORT', service: 'KCC', confidence: 0.88, language };
+  if (/keede|pest|कीड़े|crop|फसल|ಬೆಳೆ|ಕೀಟ|ರೋಗ/.test(text)) return { intent: 'CROP_HELP', service: 'CROP_ADVISORY', confidence: 0.8, language };
+  if (/application|status|आवेदन|अर्जी|ಅರ್ಜಿ|ಸ್ಥಿತಿ/.test(text)) return { intent: 'APPLICATION_STATUS', service: 'APPLICATIONS', confidence: 0.78, language };
   return { intent: 'UNKNOWN', service: null, confidence: 0.2, language: 'unknown' };
 }
 
@@ -44,10 +46,13 @@ export function validateCitizenResponse(workflow) {
   return Boolean(status.issue && status.citizenAction && status.owner && status.next && status.source === 'Synthetic demonstration service data' && status.stages.length === 5);
 }
 
+// Real Government of India schemes (PM-KISAN, PMFBY, KCC — see pmkisan.gov.in, pmfby.gov.in,
+// NABARD/RBI). Only the citizen-facing copy lives in i18n.js; this layer supplies just the scheme
+// id and the profile fields it relies on, so nothing here can invent eligibility.
 export function potentialBenefits(farmer) {
   return [
-    { name: 'PM-KISAN', tag: 'Highly relevant', detail: 'Income support for eligible landholding farmer families.', reason: `You have agricultural land in ${farmer.location.split(', ')[1]}.`, certainty: 'Potentially relevant' },
-    { name: 'Crop Insurance', tag: 'Relevant', detail: 'Protection that may help manage crop-loss risk.', reason: `You grow ${farmer.crops}.`, certainty: 'Potentially relevant' },
-    { name: 'Kisan Credit Card', tag: 'Explore', detail: 'Potential agricultural credit support.', reason: 'Your profile indicates active cultivation.', certainty: 'Explore with an authorised provider' }
+    { id: 'pmKisan', params: { state: farmer.location.split(', ')[1] } },
+    { id: 'pmfby', params: { crops: farmer.crops } },
+    { id: 'kcc', params: {} }
   ];
 }

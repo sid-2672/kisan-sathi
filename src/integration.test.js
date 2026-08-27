@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { demoFarmers, potentialBenefits, runWorkflow, validateCitizenResponse } from './orchestrator.js';
 import { PMKisanAdapter } from './services/pmKisanAdapter.js';
+import { t } from './i18n.js';
 
 test('complete citizen journey: request to verified PM-KISAN response', () => {
   const response = runWorkflow('Mera PM-KISAN ka paisa nahi aaya.');
@@ -22,6 +23,7 @@ test('PM-KISAN adapter gives a complete deterministic journey', () => {
 test('benefit logic suggests without asserting eligibility', () => {
   const results = potentialBenefits(demoFarmers.ramesh);
   assert.equal(results.length, 3);
-  assert.ok(results.every(result => result.certainty !== 'Eligible'));
-  assert.match(results[0].reason, /Maharashtra/);
+  assert.equal(results[0].id, 'pmKisan');
+  assert.equal(results[0].params.state, 'Maharashtra');
+  assert.ok(results.every(result => t('en', `${result.id}Certainty`) !== 'Eligible'));
 });
