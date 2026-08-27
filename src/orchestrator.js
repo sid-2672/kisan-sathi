@@ -10,8 +10,7 @@ const NORMALIZED_PAYMENT_PATTERNS = [
 export const MIN_INTENT_CONFIDENCE = 0.7;
 
 export const demoFarmers = {
-  ramesh: { id: 'demo-ramesh-patil', name: 'Ramesh Patil', initials: 'RP', location: 'Nashik, Maharashtra', land: '3.2 acres', crops: 'Soybean · Onion', language: 'hinglish', service: 'PM-KISAN' },
-  kavita: { id: 'demo-kavita-devi', name: 'Kavita Devi', initials: 'KD', location: 'Sehore, Madhya Pradesh', land: '1.8 acres', crops: 'Wheat · Chickpea', language: 'hindi', service: 'PM-KISAN' }
+  ramesh: { id: 'demo-ramesh-patil', name: 'Ramesh Patil', initials: 'RP', location: 'Nashik, Maharashtra', land: '3.2 acres', crops: 'Soybean · Onion', language: 'hinglish', service: 'PM-KISAN' }
 };
 
 export function normalizeInput(text = '') { return text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim(); }

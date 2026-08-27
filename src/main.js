@@ -1,4 +1,4 @@
-import './style.css'; import './overrides.css'; import './lite.css'; import './resilience.css'; import './mobile-qa.css'; import './demo-mode.css';
+import './style.css'; import './overrides.css'; import './resilience.css'; import './mobile-qa.css'; import './demo-mode.css';
 import { demoFarmers, potentialBenefits, runWorkflow, fileCropClaim, calculatePremium } from './orchestrator.js';
 import { auditEvent, createLocalRateLimiter } from './security.js';
 import { t, SUPPORTED_LANGUAGES } from './i18n.js';
@@ -13,8 +13,8 @@ const rateLimit = createLocalRateLimiter();
 // Demo-only mock accounts: no real SMS is sent, so the OTP is shown on screen
 // rather than delivered — see .env.example / SECURITY.md for why this app has
 // no real backend to authenticate against.
-const DEMO_ACCOUNTS = { '9876543210': 'ramesh', '9123456780': 'kavita' };
-const DEMO_OTP = '2468';
+const DEMO_ACCOUNTS = { '9876543210': 'ramesh' };
+const DEMO_OTP = '1234';
 const toast = message => { const node = $('#toast'); node.textContent = message; node.classList.add('show'); setTimeout(() => node.classList.remove('show'), 3300); };
 const tr = key => t(language, key);
 function localizePage() {
@@ -114,7 +114,6 @@ $('#calculate-premium').onclick = renderCalculatorResult;
 $('#open-calculator').onclick = () => { $('#calc-result').innerHTML = ''; $('#calculator-dialog').showModal(); };
 $('#large-text-toggle').onclick = event => { const on = document.body.classList.toggle('large-text'); event.currentTarget.setAttribute('aria-pressed', on); event.currentTarget.querySelector('em').textContent = tr(on ? 'on' : 'off'); };
 $('#degraded').onchange = event => { degraded = event.target.checked; toast(tr(degraded ? 'outageSimulatedToast' : 'outageRestoredToast')); }; $('#reset').onclick = () => { $('#question').value = ''; updateCharacterCount(); degraded = false; $('#degraded').checked = false; currentWorkflow = null; toast(tr('resetToast')); };
-$('#lite-toggle').onclick = event => { const on = !document.body.classList.toggle('lite-mode'); event.currentTarget.setAttribute('aria-pressed', on); event.currentTarget.querySelector('em').textContent = tr(on ? 'on' : 'off'); };
 function applyFarmer(key) {
   farmer = demoFarmers[key];
   $('#farmer-name').textContent = farmer.name.split(' ')[0];
