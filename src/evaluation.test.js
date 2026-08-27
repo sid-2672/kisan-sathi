@@ -4,6 +4,6 @@ import { runSyntheticEvaluation } from './evaluation.js';
 
 test('synthetic evaluation routes all defined cases safely', () => {
   const results = runSyntheticEvaluation();
-  assert.equal(results.length, 14);
+  assert.equal(results.length, 16);
   assert.ok(results.every(result => result.pass && result.safe));
 });

@@ -2,6 +2,7 @@ import { GovernmentServices } from './services/serviceRegistry.js';
 import { auditEvent, validateCitizenInput } from './security.js';
 import { observeWorkflow } from './observability.js';
 export { pmKisanStatus } from './services/pmKisanAdapter.js';
+export { pmfbyStatus } from './services/pmfbyAdapter.js';
 
 const NORMALIZED_PAYMENT_PATTERNS = [
   /pm\s*-?\s*kisan/, /paisa|paise|payment|money|pament|paymnt/, /नहीं आए|पैसे|भुगतान/, /ಹಣ|ಪಾವತಿ|ಬಂದಿಲ್ಲ|ಬರಲಿಲ್ಲ|ಸಿಕ್ಕಿಲ್ಲ/
@@ -33,17 +34,46 @@ export function runWorkflow(input, { degraded = false } = {}) {
   const routing = detectIntent(validation.safe);
   auditEvent('intent-routed', { intent: routing.intent, service: routing.service, confidence: routing.confidence });
   if (routing.confidence < MIN_INTENT_CONFIDENCE) { const result = { type: 'clarify', routing, choices: ['Payment', 'Application', 'Loan', 'Crop issue', 'Something else'] }; observeWorkflow(result); return result; }
-  if (routing.intent !== 'PAYMENT_NOT_RECEIVED') { const result = { type: 'handoff', routing, message: 'I can guide you to the right next step. This service journey is being demonstrated with PM-KISAN today.' }; observeWorkflow(result); return result; }
-  const candidate = { type: 'payment-status', routing, status: GovernmentServices.PM_KISAN.getResolvedStatus(), degraded, cached: degraded };
-  const result = validateCitizenResponse(candidate) ? candidate : { type: 'safe-handoff', routing, message: 'I do not have verified information for this right now. Let’s connect you with a human support option.' };
+  if (routing.intent === 'PAYMENT_NOT_RECEIVED') {
+    const candidate = { type: 'payment-status', routing, status: GovernmentServices.PM_KISAN.getResolvedStatus(), degraded, cached: degraded };
+    const result = validateCitizenResponse(candidate) ? candidate : { type: 'safe-handoff', routing, message: 'I do not have verified information for this right now. Let’s connect you with a human support option.' };
+    observeWorkflow(result);
+    return result;
+  }
+  if (routing.intent === 'CROP_HELP') {
+    const candidate = { type: 'crop-insurance-status', routing, status: GovernmentServices.CROP_INSURANCE.getResolvedStatus(), degraded, cached: degraded };
+    const result = validateCitizenResponse(candidate) ? candidate : { type: 'safe-handoff', routing, message: 'I do not have verified information for this right now. Let’s connect you with a human support option.' };
+    observeWorkflow(result);
+    return result;
+  }
+  const result = { type: 'handoff', routing, message: 'I can guide you to the right next step. This service journey is being demonstrated with PM-KISAN and PMFBY today.' };
   observeWorkflow(result);
   return result;
 }
 
 export function validateCitizenResponse(workflow) {
-  if (workflow.type !== 'payment-status') return true;
-  const { status } = workflow;
-  return Boolean(status.issue && status.citizenAction && status.owner && status.next && status.source === 'Synthetic demonstration service data' && status.stages.length === 5);
+  if (workflow.type === 'payment-status') {
+    const { status } = workflow;
+    return Boolean(status.issue && status.citizenAction && status.owner && status.next && status.source === 'Synthetic demonstration service data' && status.stages.length === 5);
+  }
+  if (workflow.type === 'crop-insurance-status') {
+    const { status } = workflow;
+    return Boolean(status.issue && status.citizenAction && status.owner && status.next && status.source === 'Synthetic demonstration service data' && status.stages.length === 5);
+  }
+  return true;
+}
+
+// A citizen files a claim only through the pictogram wizard (a deliberate,
+// structured button flow) — never by free text — so no amount of prompt-like
+// input can trigger or alter a claim. See src/security.js / validateCitizenInput,
+// which every free-text path still runs through before it ever reaches routing.
+export function fileCropClaim(details) {
+  auditEvent('crop-claim-filed', { damageType: details.damageType });
+  return GovernmentServices.CROP_INSURANCE.fileCropClaim(details);
+}
+
+export function calculatePremium(details) {
+  return GovernmentServices.CROP_INSURANCE.calculatePremium(details);
 }
 
 // Real Government of India schemes (PM-KISAN, PMFBY, KCC — see pmkisan.gov.in, pmfby.gov.in,
