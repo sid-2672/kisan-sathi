@@ -1,0 +1,16 @@
+﻿Kisan Sathi: Bringing Public Services Closer to the Farmer
+
+
+Farmers are the backbone of India, yet accessing the support created for them can often feel harder than farming itself. Government schemes exist, but information is scattered across portals, written in bureaucratic language, and rarely designed around the farmer’s everyday reality.
+
+
+Kisan Sathi addresses this gap by making public-service access feel personal, simple, and human. It is a multilingual digital companion where farmers can describe their problem naturally, in English, Hindi, Hinglish, or Kannada, without needing to know which department or scheme they should search for.
+
+
+The platform understands the farmer’s intent, connects it to the right service, and explains the situation in plain language. A farmer can check a PM-KISAN payment, understand why it is pending, follow each stage of the process, explore possible benefits, view PMFBY crop-insurance status, report crop damage through a guided visual flow, and calculate an illustrative premium.
+
+
+What makes Kisan Sathi stronger than the current experience is not simply that it puts information in one place. It removes the burden of navigating the system. Its responses are based on verified, structured workflows rather than invented answers, while its design prioritises clarity, accessibility, resilience, and trust. Even during a simulated outage, it explains what is known instead of displaying a confusing error.
+
+
+Kisan Sathi represents a shift in thinking: technology should not ask farmers to become experts in government systems. It should understand them, meet them in their language, and guide them towards the next step. In short, the system comes to the farmer.
